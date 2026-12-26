@@ -1,0 +1,13 @@
+[package]
+name = "aco-wasm"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "aco_wasm"
+crate-type = ["cdylib"]
+
+[dependencies]
+aco-core = { path = "../aco-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

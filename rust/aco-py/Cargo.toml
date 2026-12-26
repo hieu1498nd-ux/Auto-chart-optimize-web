@@ -1,0 +1,13 @@
+[package]
+name = "aco-py"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "_aco_rust"
+crate-type = ["cdylib"]
+
+[dependencies]
+aco-core = { path = "../aco-core" }
+numpy = "0.23"
+pyo3 = { version = "0.23", features = ["extension-module"] }
