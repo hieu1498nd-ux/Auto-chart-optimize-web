@@ -230,3 +230,7 @@ __marimo__/
 *.wasm
 web/pkg/
 
+# Local offline audit runner outputs (keep private map strictly local)
+.audit-venv/
+audit_output/
+LOCAL_ONLY_DO_NOT_SHARE_*
