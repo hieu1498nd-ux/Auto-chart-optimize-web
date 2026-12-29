@@ -3,219 +3,115 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Auto Charting Tool — Web Edition (Rust/WASM)</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='21' font-family='Arial' font-size='14' font-weight='bold' text-anchor='middle' fill='white'%3EAC%3C/text%3E%3C/svg%3E">
+  <title>Auto Charting Tool v3.8.0 — Offline Web Edition</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%232b7cf6'/%3E%3Crect x='6' y='16' width='5' height='10' fill='white'/%3E%3Crect x='13.5' y='9' width='5' height='17' fill='white'/%3E%3Crect x='21' y='13' width='5' height='13' fill='white'/%3E%3C/svg%3E">
   <style>/*__INLINE_CSS__*/</style>
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
+    <!-- Top Header Bar (fits <= 960px across EN, VI, ZH) -->
+    <header class="topbar" id="top-header">
       <div class="brand">
-        <span class="brand-dot">AC</span>
-        <span data-i18n="web_title">Auto Charting Tool — Web Edition</span>
+        <span class="brand-mark" id="brand-mark"></span>
+        <span class="brand-title" data-i18n="web_title">Auto Charting Tool</span>
+        <span class="version-badge" id="version-badge">v3.8.0</span>
       </div>
-      <span id="engine-badge" class="badge warn">WASM…</span>
-      <div class="topbar-spacer"></div>
-      <input type="file" id="file-input" accept=".xlsx,.xlsm,.xlsb,.xls,.csv,.tsv" style="display:none">
-      <button class="btn btn-topbar" id="btn-open-file" data-i18n="web_open_file">Open File…</button>
-      <button class="btn btn-topbar" id="btn-demo-50k" data-i18n="web_demo_50k">Demo 50k</button>
-      <button class="btn btn-topbar" id="btn-demo-200k" data-i18n="web_demo_200k">Demo 200k</button>
-      <select id="lang-select" class="ctrl" aria-label="Language">
-        <option value="en">EN</option>
-        <option value="vi">VI</option>
-        <option value="zh">ZH</option>
-      </select>
-      <button class="btn btn-topbar" id="btn-theme" title="Toggle theme">Theme</button>
+      <span id="engine-badge" class="engine-badge warn">WASM…</span>
+      <div class="spacer"></div>
+      <div class="topbar-actions">
+        <input type="file" id="file-input" accept=".xlsx,.xlsm,.xlsb,.xls,.csv,.tsv" multiple style="display:none">
+        <button type="button" class="btn" id="btn-open-file" data-i18n="web_open_file">Open File…</button>
+        <button type="button" class="btn" id="btn-demo-50k" data-i18n="web_demo_50k">Demo 50k</button>
+        <button type="button" class="btn" id="btn-guide" data-i18n="web_guide">Guide</button>
+        <select id="lang-select" class="ctrl" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="vi">VI</option>
+          <option value="zh">ZH</option>
+        </select>
+        <button type="button" class="btn" id="btn-theme" title="Toggle theme">Dark</button>
+      </div>
     </header>
 
-    <nav class="navtabs">
-      <button class="navtab active" data-tab="data" data-i18n="web_tab_data">Data Table</button>
-      <button class="navtab" data-tab="graph" data-i18n="web_tab_graph">Graph Builder</button>
-      <button class="navtab" data-tab="tabulate" data-i18n="web_tab_tabulate">Tabulate</button>
-      <button class="navtab" data-tab="export" data-i18n="web_tab_export">Export &amp; Bench</button>
-      <div class="table-switcher">
-        <span id="table-stats-badge" class="badge-light">0 rows</span>
-        <select id="table-select" class="ctrl" style="min-width:160px;"></select>
+    <!-- Multi-Workspace Tab Strip -->
+    <nav class="navtabs" id="navtabs">
+      <button type="button" class="navtab active" data-tab="home" data-i18n="web_tab_home">Home</button>
+      <button type="button" class="navtab" data-tab="data" data-i18n="web_tab_data">Data Table</button>
+      <button type="button" class="navtab" data-tab="graph" data-i18n="web_tab_graph">Graph Builder</button>
+      <button type="button" class="navtab" data-tab="tabulate" data-i18n="web_tab_tabulate">Tabulate</button>
+      <button type="button" class="navtab" data-tab="quickgraph" data-i18n="web_tab_qg">Quick</button>
+      <button type="button" class="navtab" data-tab="report" data-i18n="web_tab_report">Report</button>
+      <button type="button" class="navtab" data-tab="cpk" data-i18n="web_tab_cpk">CPK</button>
+      <button type="button" class="navtab" data-tab="fa" data-i18n="web_tab_fa">Swap Test</button>
+      <button type="button" class="navtab" data-tab="flatness" data-i18n="web_tab_flat">Flatness</button>
+      <button type="button" class="navtab" data-tab="topsub" data-i18n="web_tab_ts">TopSub</button>
+      <button type="button" class="navtab" data-tab="export" data-i18n="web_tab_export">Export</button>
+      <div class="nav-right">
+        <span id="table-stats-badge" class="table-stats-badge">0 rows</span>
+        <select id="table-select" class="ctrl" aria-label="Active table"></select>
+        <button type="button" class="btn btn-split-toggle" id="btn-split-view" title="Split View: Data Table <-> Graph Builder">Split</button>
       </div>
     </nav>
 
-    <!-- TAB 1: Data Table -->
-    <section id="view-data" class="view active">
-      <div class="toolbar">
-        <button class="btn" id="btn-clean" data-i18n="web_clean">Clean Sentinels</button>
-        <button class="btn" id="btn-dedup" data-i18n="web_dedup">Deduplicate SN</button>
-        <button class="btn btn-primary" id="btn-stack" data-i18n="web_stack">Multi-Stack…</button>
-        <button class="btn" id="btn-specs" data-i18n="web_specs">Spec Limits</button>
-        <div class="toolbar-sep"></div>
-        <button class="btn" id="btn-exclude-sel" data-i18n="web_exclude">Exclude Selected</button>
-        <button class="btn" id="btn-hide-sel" data-i18n="web_hide">Hide Selected</button>
-        <button class="btn" id="btn-clear-sel" data-i18n="web_clear_sel">Clear Selection</button>
-        <button class="btn" id="btn-clear-states" data-i18n="web_reset_states">Reset Row States</button>
-        <div class="toolbar-sep"></div>
-        <button class="btn" id="btn-export-csv-dt" data-i18n="web_export_csv">Export CSV</button>
-        <button class="btn" id="btn-export-xlsx-dt" data-i18n="web_export_xlsx">Export XLSX</button>
-      </div>
-      <div id="empty-welcome" class="drop-zone-banner">
-        <h3 style="margin-top:0;" data-i18n="web_welcome_title">Drop Excel (.xlsx/.xlsm/.xlsb/.xls) or CSV/TSV here</h3>
-        <p style="color:var(--muted);" data-i18n="web_welcome_desc">100% offline in your browser powered by Rust/WebAssembly. No Python, no server, no upload.</p>
-        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
-          <button class="btn btn-primary" id="btn-welcome-open" data-i18n="web_open_file">Open File…</button>
-          <button class="btn" id="btn-welcome-demo" data-i18n="web_demo_50k">Demo 50k</button>
-        </div>
-      </div>
-      <div id="vtable-wrap" class="vtable-wrap" style="display:none;">
-        <div id="vtable-header" class="vtable-header-row"></div>
-        <div id="vtable-spacer" class="vtable-spacer">
-          <div id="vtable-rows" class="vtable-rows-layer"></div>
-        </div>
-      </div>
-    </section>
+    <!-- Main Workspace Area (supports Split View side-by-side) -->
+    <main class="workspace-main" id="workspace-main">
+      <section id="view-home" class="view active"></section>
+      <section id="view-data" class="view"></section>
+      <div id="split-resizer" class="split-resizer" title="Drag to resize split pane"></div>
+      <section id="view-graph" class="view"></section>
+      <section id="view-tabulate" class="view"></section>
+      <section id="view-quickgraph" class="view"></section>
+      <section id="view-report" class="view"></section>
+      <section id="view-cpk" class="view"></section>
+      <section id="view-fa" class="view"></section>
+      <section id="view-flatness" class="view"></section>
+      <section id="view-topsub" class="view"></section>
 
-    <!-- TAB 2: Graph Builder -->
-    <section id="view-graph" class="view">
-      <div class="toolbar">
-        <label style="font-size:11px;font-weight:600;color:var(--muted);" data-i18n="web_tool">Tool:</label>
-        <select id="gb-tool" class="ctrl">
-          <option value="hover">Hover / Inspect</option>
-          <option value="box">Box Select</option>
-          <option value="lasso">Lasso Select</option>
-          <option value="pan">Pan</option>
-        </select>
-        <button class="btn" id="gb-undo" title="Undo (Ctrl+Z)">Undo</button>
-        <button class="btn" id="gb-redo" title="Redo (Ctrl+Y)">Redo</button>
-        <button class="btn" id="gb-reset-axes" data-i18n="web_reset_axes">Reset Axes</button>
-        <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;margin-left:4px;">
-          <input type="checkbox" id="gb-show-specs" checked> <span data-i18n="web_show_specs">Spec Lines</span>
-        </label>
-        <div class="toolbar-sep"></div>
-        <button class="btn" id="gb-export-png">PNG</button>
-        <button class="btn" id="gb-export-svg">SVG</button>
-        <button class="btn btn-primary" id="gb-add-slide" data-i18n="web_add_slide">+ Add Slide to PPTX</button>
-        <button class="btn" id="gb-dl-pptx">PPTX (0)</button>
-        <span id="gb-render-ms" class="badge-light" style="margin-left:auto;">-</span>
-      </div>
-      <div class="gb-layout">
-        <aside class="gb-sidebar">
-          <div class="gb-section">
-            <h4 data-i18n="web_columns">Columns (click to assign X/Y)</h4>
-            <div id="gb-col-list" class="col-list"></div>
-          </div>
-          <div class="gb-section">
-            <h4 data-i18n="web_zones">Zones</h4>
-            <div class="zone-row"><label>X</label><select id="zone-x" class="ctrl"></select></div>
-            <div class="zone-row"><label>Y</label><select id="zone-y" class="ctrl"></select></div>
-            <div class="zone-row"><label>Group X</label><select id="zone-gx" class="ctrl"></select></div>
-            <div class="zone-row"><label>Group Y</label><select id="zone-gy" class="ctrl"></select></div>
-            <div class="zone-row"><label>Overlay</label><select id="zone-ov" class="ctrl"></select></div>
-            <div class="zone-row"><label>Color</label><select id="zone-color" class="ctrl"></select></div>
-          </div>
-          <div class="gb-section">
-            <h4 data-i18n="web_elements">Elements</h4>
-            <div id="gb-elements" class="elem-grid"></div>
-          </div>
-          <div class="gb-section">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h4 style="margin:0;" data-i18n="web_local_filter">Local Filter</h4>
-              <button class="btn" id="btn-add-filter" style="padding:2px 6px;font-size:11px;">+ Add</button>
+      <!-- EXPORT & BENCHMARKS -->
+      <section id="view-export" class="view">
+        <div class="export-layout">
+          <div class="card">
+            <h3>PowerPoint (.pptx) &amp; Workbook Exports</h3>
+            <p class="muted" style="margin-top:0;">Generates valid 1920×1080 OOXML <code>.pptx</code> decks and <code>.xlsx</code> workbooks directly in Rust/WASM — zero cloud uploads.</p>
+            <div class="row-flex" style="flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btn-exp-pptx">Download PPTX Deck</button>
+              <button type="button" class="btn" id="btn-exp-xlsx">Download XLSX</button>
+              <button type="button" class="btn" id="btn-exp-csv">Download CSV</button>
+              <button type="button" class="btn btn-danger" id="btn-clear-slides">Clear Slides</button>
             </div>
-            <div id="gb-filters"></div>
+            <div id="slide-list" class="slide-list"></div>
           </div>
-        </aside>
-        <div class="gb-main">
-          <div id="chart-stage" class="chart-stage">
-            <canvas id="chart-gl"></canvas>
-            <canvas id="chart-2d"></canvas>
-            <div id="chart-tooltip" class="chart-tooltip"></div>
-          </div>
-          <div class="chart-hint">
-            <span data-i18n="web_chart_hint">Drag along X or Y axis to stretch limits · Scroll to zoom · Double-click to reset · Shift+Drag to pan</span>
-            <span id="chart-info-right">0 pts</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: Tabulate -->
-    <section id="view-tabulate" class="view">
-      <div class="toolbar">
-        <button class="btn btn-primary" id="btn-run-tabulate" data-i18n="web_run_tabulate">Compute Tabulate</button>
-        <button class="btn" id="btn-tab-select-all">All 22 Stats</button>
-        <button class="btn" id="btn-tab-select-core">Core Stats</button>
-        <div class="toolbar-sep"></div>
-        <button class="btn" id="btn-tab-export-xlsx">Export XLSX (+Tabulate)</button>
-        <span id="tab-info" class="badge-light" style="margin-left:auto;">-</span>
-      </div>
-      <div class="tab-layout">
-        <aside class="tab-controls">
-          <div class="gb-section">
-            <h4>Row Grouping</h4>
-            <div id="tab-row-cols" class="checklist" style="max-height:110px;"></div>
-          </div>
-          <div class="gb-section">
-            <h4>Column Grouping</h4>
-            <div id="tab-col-cols" class="checklist" style="max-height:100px;"></div>
-          </div>
-          <div class="gb-section">
-            <h4>Analysis Columns</h4>
-            <div id="tab-analysis-cols" class="checklist" style="max-height:120px;"></div>
-          </div>
-          <div class="gb-section">
-            <h4>Weight / Freq Column</h4>
-            <select id="tab-weight-col" class="ctrl" style="width:100%;"></select>
-          </div>
-          <div class="gb-section">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <h4 style="margin:0;">Statistics (22 JMP Stats)</h4>
-              <input id="tab-quant-p" type="number" step="0.05" min="0" max="1" value="0.9" class="ctrl" style="width:58px;" title="Quantile p">
+          <div class="card">
+            <h3>In-Browser Rust/WASM Benchmark</h3>
+            <p class="muted" style="margin-top:0;">Measures actual end-to-end Rust/WASM timings inside your browser.</p>
+            <div class="row-flex" style="flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btn-bench-50k">Run 50k Benchmark</button>
+              <button type="button" class="btn" id="btn-bench-200k">Run 200k Benchmark</button>
             </div>
-            <div id="tab-stats-list" class="stat-grid"></div>
+            <table class="flat-table" id="bench-table" style="margin-top:10px;">
+              <thead><tr><th>Operation</th><th class="num">Browser WASM (ms)</th></tr></thead>
+              <tbody><tr><td colspan="2" class="muted">Click Run Benchmark to measure.</td></tr></tbody>
+            </table>
           </div>
-        </aside>
-        <div id="tab-output" class="tab-output">
-          <p style="color:var(--muted);">Select grouping/analysis columns and click Compute Tabulate.</p>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
 
-    <!-- TAB 4: Export & Benchmarks -->
-    <section id="view-export" class="view">
-      <div class="export-layout">
-        <div class="card">
-          <h3>PowerPoint (.pptx) &amp; Workbook Exports</h3>
-          <p style="color:var(--muted);margin-top:0;">Generates valid 1920×1080 OOXML <code>.pptx</code> decks and <code>.xlsx</code> workbooks directly in Rust/WASM — zero cloud uploads.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" id="btn-exp-pptx">Download PPTX Deck</button>
-            <button class="btn" id="btn-exp-xlsx">Download XLSX</button>
-            <button class="btn" id="btn-exp-csv">Download CSV</button>
-            <button class="btn btn-danger" id="btn-clear-slides">Clear Slides</button>
-          </div>
-          <div id="slide-list" class="slide-list"></div>
-        </div>
-        <div class="card">
-          <h3>In-Browser Rust/WASM Benchmark</h3>
-          <p style="color:var(--muted);margin-top:0;">Measures actual end-to-end Rust/WASM timings inside your browser.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" id="btn-bench-50k">Run 50k Benchmark</button>
-            <button class="btn" id="btn-bench-200k">Run 200k Benchmark</button>
-          </div>
-          <table class="bench-table" id="bench-table">
-            <thead><tr><th>Operation</th><th>Browser WASM (ms)</th></tr></thead>
-            <tbody><tr><td colspan="2" style="color:var(--muted);">Click Run Benchmark to measure.</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+    <!-- Bottom Status Bar -->
+    <footer id="status-bar" class="statusbar">
+      <div id="status-msg" class="status-msg">Ready</div>
+      <div id="status-metrics" class="status-metrics">0 rows  |  0 cols</div>
+    </footer>
   </div>
 
   <!-- Drop Overlay -->
   <div id="drop-overlay" class="drop-overlay">Drop Excel / CSV / TSV to load locally</div>
 
-  <!-- Generic Modal -->
-  <div id="modal-backdrop" class="modal-backdrop">
+  <!-- Unified Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-header">
         <span id="modal-title">Modal</span>
-        <button class="btn" id="modal-close" style="padding:2px 7px;">×</button>
+        <button type="button" class="btn btn-sm btn-icon" id="modal-close" aria-label="Close">×</button>
       </div>
       <div id="modal-body" class="modal-body"></div>
       <div id="modal-footer" class="modal-footer"></div>
@@ -227,7 +123,6 @@
   <script>window.__ACO_WASM_B64__ = "__INLINE_WASM_B64__";</script>
   <script>window.__ACO_I18N__ = /*__INLINE_I18N__*/;</script>
   <script>/*__INLINE_BRIDGE_JS__*/</script>
-  <script>/*__INLINE_RENDERER_JS__*/</script>
   <script>/*__INLINE_APP_JS__*/</script>
 </body>
 </html>

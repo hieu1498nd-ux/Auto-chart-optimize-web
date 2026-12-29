@@ -1,46 +1,41 @@
-# Auto Charting Tool v3.7.0
+# Auto Charting Tool — v3.8.0
 
-Cross-platform statistical charting & metrology analysis suite combining a PySide6 Desktop app (accelerated by Rust PyO3) with a **zero-install single-file offline HTML/WebAssembly Web Edition**.
-
-## Live Web Edition (Zero-Install)
-
-- **GitHub Pages:** https://hieu1498nd-ux.github.io/Auto-chart-optimize-web/
-- **Offline Single-File:** Download [`docs/index.html`](docs/index.html) and double-click to open in any modern browser (Chrome, Edge, Safari, Firefox) — no Python, no server, no internet, and no file uploads required (1.40 MB self-contained HTML + inline Rust/WASM).
+Fast, offline-first measurement yield analytics, multi-spec charting, and native OOXML report generation powered by a Rust/WebAssembly core.
 
 ## Capabilities
 
-- **Desktop App (PySide6 + Rust PyO3):** Excel reader (`python-calamine`), cell-level sentinel cleaning, SN deduplication (`Keep first`, `Keep last`, `Keep last + NG`), lazy zero-copy multi-stack (`Keep All` default with auto-disambiguated `Label 2`/`Data 2`), JMP-style Graph Builder, 22-stat Tabulate, Quick Summary Report (`.pptx`/`.key`), Multi-Vendor CPK, Batch FA Units analyzer, 2D/3D Flatness Heatmap, and EN/VI/ZH Light/Dark UI.
-- **Rust Core (`rust/aco-core`):** Shared `#![forbid(unsafe_code)]` Rust crate powering both `_aco_rust` (PyO3 NumPy bindings with transparent pure-Python fallback) and `aco-wasm` (`wasm32-unknown-unknown` binary).
-- **Web Edition Wave 1 (HTML + Rust/WASM):** Drag-and-drop `.xlsx`/`.xlsm`/`.xlsb`/`.xls`/`.csv`/`.tsv` parsing via Rust `calamine`, embedded spec extraction, sentinel cleaning, SN deduplication, virtualized data table, zero-copy Multi-Stack (`Keep All` + `Label 2`/`Data 2`), WebGL2/Canvas2D Graph Builder (drag-to-stretch axes, stepped spec lines, Box Plot, LOESS, OLS + 95% CI, Histogram, KDE, Heatmap, box/lasso selection, undo/redo), 22-stat Tabulate, client-side PNG/SVG/CSV/XLSX/PPTX export, EN/VI/ZH localization, Light/Dark themes, and in-browser benchmarks.
+- **Home — Unit Mapping Launcher:** Multi-file/multi-sheet Excel (`.xlsx`, `.xlsm`, `.xlsb`, `.xls`) & CSV/TSV import with 50×30 header preview, embedded `USL`/`Nominal`/`LSL` detection, scale-guarded sentinel cleaning, exact + fuzzy SN mapping, and 2-part Build Matrix parsing.
+- **JMP Data Table:** Virtualized flat grid with live modeling-type toggles, formula/binning/standardize transforms, row states (`Selected`, `Excluded`, `Hidden`, `Labeled`), Multi-Stack (strict `Keep All` default with `Label 2`/`Data 2` disambiguation), and Spec Limits editor with rectangular TSV paste & range parsing.
+- **Graph Builder:** Dual-layer HiDPI Canvas 2D engine with 21 elements, 11 independent drag-drop zones, adaptive dense X-tick striding, non-overlapping USL/LSL & outside-Y Nominal labels, Axis Settings dialog, Local Data Filter (`AND`/`OR`, search, favorites), Split View 2-way selection sync, and PNG/SVG/PDF export.
+- **Tabulate:** Dual-state nested pivot supporting all 22 statistics, `Freq`/`Weight`/`Page`, `All` totals, `Recall`/`Undo`, format dialogs, and XLSX/CSV/PNG export.
+- **Quick Graph:** Guided measurement picker, strict single-spec auto-fill, Multi-SN highlight, Fail SN diagnostics, and Vendor Commonality breakdown.
+- **Summary Report Studio:** 11 standard metric templates + generic 2-vendor fallback, 4×4 pagination, live 16:9 preview, and editable native OOXML `.pptx` table export.
+- **Specialized Analytics:** Multi-Vendor CPK comparison (multi-sheet anchor parsing + Data Health Log), Batch FA / Swap Test chronological unit panes, 2D/3D Flatness Heatmap (`.jrp`, CMM, grid, XYZ, multi-unit), and TopSub vs FATP bridged comparison.
 
-## Installation, Run & Build
+## Offline Web Edition (Zero Install)
+
+Build the single-file offline HTML bundle (`docs/index.html` & `dist/auto_chart_tool.html`, zero external CDN dependencies, ≤ 3.0 MB):
 
 ```bash
-# 1. Desktop app (Python)
-pip install -r requirements.txt
-python3 run_app.py
-
-# 2. Optional: Build Rust PyO3 accelerator into active virtualenv
-pip install maturin
-maturin develop --release --manifest-path rust/aco-py/Cargo.toml
-
-# 3. Rebuild zero-install single-file offline HTML/WASM (docs/index.html)
-rustup target add wasm32-unknown-unknown
 python3 scripts/build_web_singlefile.py
 ```
 
-Run checks and tests:
+Open `docs/index.html` directly in Chrome, Safari, or Edge. All parsing, statistics, charting, and `.xlsx`/`.csv`/`.pptx`/`.pdf`/`.png`/`.svg` exports run locally in WebAssembly.
+
+## Desktop & Tests
 
 ```bash
+# Rust core tests & clippy
 cargo test --manifest-path rust/Cargo.toml -p aco-core
 cargo clippy --manifest-path rust/Cargo.toml -p aco-core --all-targets -- -D warnings
 cargo clippy --manifest-path rust/Cargo.toml -p aco-wasm --target wasm32-unknown-unknown -- -D warnings
-python3 check_syntax.py
-QT_QPA_PLATFORM=offscreen MPLCONFIGDIR=/tmp/mpl_cache pytest -q
+
+# Playwright E2E gates (Phase 1–4 + WASM resilience)
+pytest tests/playwright/ -v --tb=short
 ```
 
-## What's New in v3.7.0
+## What's New in v3.8.0
 
-- **Shared Rust Core (`aco-core` + `aco-py`):** Accelerated `stats_engine`, `deduplication_fix`, and numeric sentinel cleaning with transparent pure-Python fallback (`ACO_DISABLE_RUST=1` disables Rust). Verified against Python within `1e-9` float tolerance (`tests/test_rust_equivalence.py`).
-- **Zero-Install Offline HTML/WASM Web Edition (`docs/index.html`):** Full Wave 1 interactive analytics suite packed into a single 1.40 MB offline HTML file with Web Worker execution (and automatic main-thread fallback for strict `file://` origins), deployed to GitHub Pages.
-- **Mốc 1 Reliability & Multi-Stack Fixes:** Fixed audit bugs across data ops, cleaner, reader, filter, CPK/FA, PPTX exporter, and 2nd+ stack lazy views while strictly preserving `Keep All` and separated `Label 2`/`Data 2` columns.
+- Completed Phase 4 offline Web Edition workspaces: Multi-Vendor CPK Comparison, Batch FA / Swap Test, 2D/3D Flatness Heatmap (Canvas 2D `Blue-Gray-Red` + rotatable `14-Band Rainbow`), and TopSub vs FATP bridged comparison.
+- Added Summary Report Studio editable native OOXML `.pptx` exports, Quick Graph diagnostics, and resilient `AcoEngine` Worker→Main fallback with sandbox CSP guidance.
+- Refined mini-facet Y-tick density, singular/plural metric group counts, and centered top notifications.
